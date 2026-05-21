@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Ventas - Librería</title>
+    <!-- Importamos Tailwind CSS desde una fuente en línea segura para dar un diseño ejecutivo y limpio -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-gray-50 font-sans min-h-screen">
+
+    <!-- Barra de navegación superior (Encabezado) -->
+    <header class="bg-blue-600 text-white shadow-md py-4 px-6 mb-8">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold tracking-tight">📚 Sistema Control de Ventas</h1>
+            <p class="text-sm bg-blue-700 px-3 py-1 rounded-full font-medium">Modo Local - Activo</p>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <main class="max-w-7xl mx-auto px-4 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <!-- COLUMNA izquierda: Formulario de Registro de Ventas -->
+        <section class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 h-fit">
+            <h2 class="text-xl font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                ➕ Registrar Nueva Venta
+            </h2>
+            
+            <form id="formulario-venta" class="space-y-4">
+                <!-- Campo: Nombre del Producto -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Nombre del artículo / libro</label>
+                    <input type="text" id="producto" required placeholder="Ej. Novela Don Quijote" 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <!-- Campo: Precio de Costo -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Precio de Costo (Lo que te costó)</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-2 text-gray-400">$</span>
+                        <input type="number" id="precio-costo" step="0.01" required placeholder="0.00" 
+                               class="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+
+                <!-- Campo: Precio de Venta -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Precio de Venta (A cuánto lo vendiste)</label>
+                    <div class="relative">
+                        <span class="absolute left-3 top-2 text-gray-400">$</span>
+                        <input type="number" id="precio-venta" step="0.01" required placeholder="0.00" 
+                               class="w-full pl-8 pr-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    </div>
+                </div>
+
+                <!-- Botón de Envío -->
+                <button type="submit" 
+                        class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-4 rounded-lg transition duration-200 shadow-sm mt-2 cursor-pointer">
+                    Agregar Venta
+                </button>
+            </form>
+        </section>
+
+        <!-- COLUMNA DERECHA: Métricas y Tabla de Historial -->
+        <section class="lg:col-span-2 space-y-6">
+            
+            <!-- Fila de Tarjetas de Indicadores Financieros (KPIs) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <!-- Tarjeta: Ingresos Totales -->
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Total Vendido</p>
+                        <h3 id="total-ingresos" class="text-3xl font-bold text-gray-900 mt-1">$0.00</h3>
+                    </div>
+                    <div class="p-3 bg-green-50 text-green-600 rounded-lg text-2xl">💰</div>
+                </div>
+
+                <!-- Tarjeta: Ganancia Real -->
+                <div class="bg-white p-5 rounded-xl shadow-sm border border-gray-100 flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-500 uppercase tracking-wider">Ganancia Real</p>
+                        <h3 id="total-ganancia" class="text-3xl font-bold text-green-600 mt-1">$0.00</h3>
+                    </div>
+                    <div class="p-3 bg-blue-50 text-blue-600 rounded-lg text-2xl">📈</div>
+                </div>
+            </div>
+
+            <!-- Tabla de Historial de Ventas -->
+            <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+                <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
+                    <h2 class="text-lg font-semibold text-gray-800">Historial de Ventas del Día</h2>
+                    <span id="contador-ventas" class="text-xs font-semibold bg-gray-100 text-gray-600 px-2.5 py-1 rounded-full">0 ventas</span>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-gray-50 text-xs font-semibold text-gray-500 uppercase tracking-wider border-b border-gray-100">
+                                <th class="py-3 px-6">Artículo</th>
+                                <th class="py-3 px-6 text-right">P. Costo</th>
+                                <th class="py-3 px-6 text-right">P. Venta</th>
+                                <th class="py-3 px-6 text-right">Ganancia</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabla-cuerpo" class="divide-y divide-gray-100 text-sm text-gray-700">
+                            <!-- Fila por defecto cuando no hay datos registrados -->
+                            <tr id="fila-vacia">
+                                <td colspan="4" class="py-8 text-center text-gray-400 italic">
+                                    No se han registrado ventas todavía hoy.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- LÓGICA DE PROGRAMACIÓN EN JAVASCRIPT -->
+    <script>
+        // Arreglo en memoria para almacenar las ventas temporalmente
+        let ventas = [];
+
+        // Capturamos los elementos de la interfaz para poder interactuar con ellos
+        const formulario = document.getElementById('formulario-venta');
+        const tablaCuerpo = document.getElementById('tabla-cuerpo');
+        const filaVacia = document.getElementById('fila-vacia');
+        const txtTotalIngresos = document.getElementById('total-ingresos');
+        const txtTotalGanancia = document.getElementById('total-ganancia');
+        const contadorVentas = document.getElementById('contador-ventas');
+
+        // Escuchamos el evento cuando el usuario hace clic en "Agregar Venta"
+        formulario.addEventListener('submit', function(evento) {
+            // Evitamos que la página se recargue por defecto al enviar el formulario
+            evento.preventDefault();
+
+            // Extraemos los valores de los campos de entrada
+            const productoNombre = document.getElementById('producto').value;
+            const costo = parseFloat(document.getElementById('precio-costo').value);
+            const venta = parseFloat(document.getElementById('precio-venta').value);
+
+            // Calculamos la ganancia individual de esta venta específica
+            const gananciaIndividual = venta - costo;
+
+            // Creamos un objeto organizado con los datos de la venta
+            const nuevaVenta = {
+                id: Date.now(), // ID único basado en el tiempo exacto
+                nombre: productoNombre,
+                precioCosto: costo,
+                precioVenta: venta,
+                ganancia: gananciaIndividual
+            };
+
+            // Agregamos la nueva venta a nuestra lista global
+            ventas.push(nuevaVenta);
+
+            // Limpiamos los campos del formulario para la siguiente entrada
+            formulario.reset();
+            document.getElementById('producto').focus();
+
+            // Actualizamos la interfaz visual
+            actualizarInterfaz();
+        });
+
+        // Función encargada de redibujar la tabla y recalcular los totales financieros
+        function actualizarInterfaz() {
+            // Si hay ventas, removemos el mensaje de "No se han registrado ventas"
+            if (ventas.length > 0) {
+                if (filaVacia) filaVacia.style.display = 'none';
+            }
+
+            // Limpiamos las filas anteriores de la tabla para no duplicar datos
+            tablaCuerpo.innerHTML = '';
+
+            let acumuladoIngresos = 0;
+            let acumuladoGanancia = 0;
+
+            // Recorremos cada venta guardada para construir sus filas en la tabla
+            ventas.forEach(function(item) {
+                // Sumamos los valores para las tarjetas de totales
+                acumuladoIngresos += item.precioVenta;
+                acumuladoGanancia += item.ganancia;
+
+                // Creamos un elemento de fila de tabla HTML (tr)
+                const fila = document.createElement('tr');
+                fila.className = 'hover:bg-gray-50 transition-colors';
+
+                // Insertamos las celdas con la información correspondiente formateada
+                fila.innerHTML = `
+                    <td class="py-3.5 px-6 font-medium text-gray-900">${item.nombre}</td>
+                    <td class="py-3.5 px-6 text-right text-gray-500">$${item.precioCosto.toFixed(2)}</td>
+                    <td class="py-3.5 px-6 text-right text-gray-900 font-medium">$${item.precioVenta.toFixed(2)}</td>
+                    <td class="py-3.5 px-6 text-right font-semibold ${item.ganancia >= 0 ? 'text-green-600' : 'text-red-600'}">
+                        $${item.ganancia.toFixed(2)}
+                    </td>
+                `;
+                
+                // Agregamos físicamente la fila al cuerpo de la tabla en pantalla
+                tablaCuerpo.appendChild(fila);
+            });
+
+            // Actualizamos los textos de las tarjetas con los nuevos totales acumulados
+            txtTotalIngresos.innerText = `$${acumuladoIngresos.toFixed(2)}`;
+            txtTotalGanancia.innerText = `$${acumuladoGanancia.toFixed(2)}`;
+            contadorVentas.innerText = `${ventas.length} ${ventas.length === 1 ? 'venta' : 'ventas'}`;
+        }
+    </script>
+</body>
+</html>
